@@ -222,24 +222,28 @@ namespace ReplaceLib
 		{
 			if (def == null) return null;
 
-			if (!thingGroupsByDefs.TryGetValue(def, out var mainDef))
+			ThingDef mainDef;
+			lock (thingGroupsByDefs)
 			{
-				foreach (var replacerDef in DefDatabase<ReplacerDef>.AllDefs)
+				if (!thingGroupsByDefs.TryGetValue(def, out mainDef))
 				{
-					foreach (var replace in replacerDef.replacers)
+					foreach (var replacerDef in DefDatabase<ReplacerDef>.AllDefs)
 					{
-						if (replace.replace == def.defName)
+						foreach (var replace in replacerDef.replacers)
 						{
-							var thingDef = DefDatabase<ThingDef>.GetNamedSilentFail(replace.with);
-							if (thingDef != null)
+							if (replace.replace == def.defName)
 							{
-								thingGroupsByDefs[def] = thingDef;
-								mainDef = thingDef;
-								break;
+								var thingDef = DefDatabase<ThingDef>.GetNamedSilentFail(replace.with);
+								if (thingDef != null)
+								{
+									thingGroupsByDefs[def] = thingDef;
+									mainDef = thingDef;
+									break;
+								}
 							}
 						}
+						if (mainDef != null) break;
 					}
-					if (mainDef != null) break;
 				}
 			}
 
@@ -254,24 +258,28 @@ namespace ReplaceLib
 		{
 			if (def == null) return null;
 
-			if (!terrainGroupsByDefs.TryGetValue(def, out var mainDef))
+			TerrainDef mainDef;
+			lock (terrainGroupsByDefs)
 			{
-				foreach (var replacerDef in DefDatabase<ReplacerDef>.AllDefs)
+				if (!terrainGroupsByDefs.TryGetValue(def, out mainDef))
 				{
-					foreach (var replace in replacerDef.replacers)
+					foreach (var replacerDef in DefDatabase<ReplacerDef>.AllDefs)
 					{
-						if (replace.replace == def.defName)
+						foreach (var replace in replacerDef.replacers)
 						{
-							var terrainDef = DefDatabase<TerrainDef>.GetNamedSilentFail(replace.with);
-							if (terrainDef != null)
+							if (replace.replace == def.defName)
 							{
-								terrainGroupsByDefs[def] = terrainDef;
-								mainDef = terrainDef;
-								break;
+								var terrainDef = DefDatabase<TerrainDef>.GetNamedSilentFail(replace.with);
+								if (terrainDef != null)
+								{
+									terrainGroupsByDefs[def] = terrainDef;
+									mainDef = terrainDef;
+									break;
+								}
 							}
 						}
+						if (mainDef != null) break;
 					}
-					if (mainDef != null) break;
 				}
 			}
 
